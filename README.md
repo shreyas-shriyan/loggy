@@ -19,17 +19,16 @@ touches `~/.kube/config`.
 
 ## Install
 
-### macOS / Linux — one-liner
+### macOS / Linux
 
 ```bash
 curl -sSfL https://raw.githubusercontent.com/shreyas-shriyan/loggy/main/install.sh | sh
 ```
 
-Downloads the latest release, verifies the SHA-256 checksum, and installs to `/usr/local/bin`
-(falls back to `~/.local/bin`). Override with `INSTALL_DIR`:
+### Windows (PowerShell)
 
-```bash
-INSTALL_DIR=~/.local/bin curl -sSfL https://raw.githubusercontent.com/shreyas-shriyan/loggy/main/install.sh | sh
+```powershell
+irm https://raw.githubusercontent.com/shreyas-shriyan/loggy/main/install.ps1 | iex
 ```
 
 ### Go
@@ -38,25 +37,13 @@ INSTALL_DIR=~/.local/bin curl -sSfL https://raw.githubusercontent.com/shreyas-sh
 go install github.com/shreyas-shriyan/loggy/cmd/loggy@latest
 ```
 
-### Windows
-
-Download the `.zip` for your architecture from the
-[Releases page](https://github.com/shreyas-shriyan/loggy/releases/latest) and extract
-`loggy.exe` somewhere on your `PATH`.
-
-### From source
-
-```bash
-git clone https://github.com/shreyas-shriyan/loggy.git && cd loggy
-make build   # → bin/loggy
-make cross   # → dist/loggy-<os>-<arch>[.exe]
-```
-
 ### Updating
 
 ```bash
 loggy update   # pull the latest release from GitHub
 ```
+
+For custom install directories (`INSTALL_DIR`), manual release downloads, and building from source, see [Installation](docs/reference.md#installation).
 
 ---
 
@@ -77,6 +64,7 @@ loggy targets rm     # remove saved targets
 
 Full reference documentation is in [docs/reference.md](docs/reference.md), covering:
 
+- Installation options (custom `INSTALL_DIR`, manual downloads, building from source)
 - Dashboard keybinds and log-pane controls
 - AWS sign-in flows (SSO browser/PKCE, device code, profile creation)
 - Configuration (env vars and config.yaml reference)

@@ -2,11 +2,50 @@
 
 ## Contents
 
+- [Installation](#installation)
 - [Dashboard](#dashboard)
 - [Sign-in](#sign-in)
 - [Configuration](#configuration)
 - [AWS Permissions](#aws-permissions)
 - [Development](#development)
+
+---
+
+## Installation
+
+### Default install locations
+
+- **macOS / Linux** (`install.sh`): installs to `/usr/local/bin/loggy` when writable, falling back to `~/.local/bin/loggy`, and verifies the SHA-256 checksum.
+- **Windows** (`install.ps1`): installs to `%USERPROFILE%\.local\bin\loggy.exe`, verifies the SHA-256 checksum, and adds `%USERPROFILE%\.local\bin` to your user `PATH` (and current PowerShell session).
+
+### Custom install directory
+
+Override the target directory with `INSTALL_DIR`:
+
+**macOS / Linux:**
+
+```bash
+INSTALL_DIR=~/.local/bin curl -sSfL https://raw.githubusercontent.com/shreyas-shriyan/loggy/main/install.sh | sh
+```
+
+**Windows (PowerShell):**
+
+```powershell
+$env:INSTALL_DIR = "$HOME\bin"; irm https://raw.githubusercontent.com/shreyas-shriyan/loggy/main/install.ps1 | iex
+```
+
+### Manual download
+
+Download the `.tar.gz` (macOS/Linux) or `.zip` (Windows) archive for your OS and architecture from the
+[Releases page](https://github.com/shreyas-shriyan/loggy/releases/latest) and extract the binary somewhere on your `PATH`.
+
+### From source
+
+```bash
+git clone https://github.com/shreyas-shriyan/loggy.git && cd loggy
+make build   # → bin/loggy
+make cross   # → dist/loggy-<os>-<arch>[.exe]
+```
 
 ---
 

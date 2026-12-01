@@ -28,7 +28,8 @@ case "$os" in
   linux|darwin) ;;
   *)
     echo "Unsupported OS: $os" >&2
-    echo "For Windows, download the .zip from: https://github.com/${REPO}/releases/latest" >&2
+    echo "For Windows (PowerShell), run:" >&2
+    echo "  irm https://raw.githubusercontent.com/${REPO}/main/install.ps1 | iex" >&2
     exit 1
     ;;
 esac
