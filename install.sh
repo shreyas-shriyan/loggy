@@ -36,20 +36,29 @@ esac
 
 # ── HTTP fetch helper ─────────────────────────────────────────────────────────
 if command -v curl >/dev/null 2>&1; then
-  fetch() { curl -sSfL "$1"; }
   fetch_to() { curl -sSfL -o "$2" "$1"; }
 elif command -v wget >/dev/null 2>&1; then
-  fetch() { wget -qO- "$1"; }
   fetch_to() { wget -qO "$2" "$1"; }
 else
   echo "curl or wget is required" >&2
   exit 1
 fi
 
-# ── Resolve latest version ─────────────────────────────────────────────────────
-latest="$(fetch "https://api.github.com/repos/${REPO}/releases/latest" \
-          | grep '"tag_name"' \
-          | sed 's/.*"tag_name": *"v\([^"]*\)".*/\1/')"
+# ── Download to temp dir ──────────────────────────────────────────────────────
+# Resolve the latest release via github.com/releases/latest/download (instead of
+# api.github.com) so shared/NAT IPs do not hit the unauthenticated API rate limit.
+tmp="$(mktemp -d)"
+# shellcheck disable=SC2064
+trap 'rm -rf "$tmp"' EXIT
+
+checksum_url="https://github.com/${REPO}/releases/latest/download/checksums.txt"
+fetch_to "$checksum_url" "${tmp}/checksums.txt"
+
+# ── Resolve latest version ────────────────────────────────────────────────────
+latest="$(tr -d '\r' < "${tmp}/checksums.txt" \
+          | grep -E "^[0-9a-fA-F]{64}[[:space:]]+\*?loggy_.+_${os}_${arch}\.tar\.gz$" \
+          | head -n 1 \
+          | sed "s/.*loggy_\(.*\)_${os}_${arch}\.tar\.gz$/\1/")"
 
 if [ -z "$latest" ]; then
   echo "Could not determine the latest release version." >&2
@@ -61,15 +70,8 @@ echo "Installing loggy v${latest} (${os}/${arch})..."
 # ── Build URLs ────────────────────────────────────────────────────────────────
 base="loggy_${latest}_${os}_${arch}"
 archive_url="https://github.com/${REPO}/releases/download/v${latest}/${base}.tar.gz"
-checksum_url="https://github.com/${REPO}/releases/download/v${latest}/checksums.txt"
 
-# ── Download to temp dir ──────────────────────────────────────────────────────
-tmp="$(mktemp -d)"
-# shellcheck disable=SC2064
-trap 'rm -rf "$tmp"' EXIT
-
-fetch_to "$archive_url"  "${tmp}/${base}.tar.gz"
-fetch_to "$checksum_url" "${tmp}/checksums.txt"
+fetch_to "$archive_url" "${tmp}/${base}.tar.gz"
 
 # ── Verify checksum ───────────────────────────────────────────────────────────
 cd "$tmp"

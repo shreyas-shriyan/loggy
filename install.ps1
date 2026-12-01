@@ -1,4 +1,4 @@
-﻿# Install loggy — the latest release from GitHub.
+# Install loggy - the latest release from GitHub.
 #
 # Usage (PowerShell):
 #   irm https://raw.githubusercontent.com/shreyas-shriyan/loggy/main/install.ps1 | iex
@@ -12,7 +12,7 @@ function Install-Loggy {
 
     $Repo = 'shreyas-shriyan/loggy'
 
-    # ── OS / arch detection ────────────────────────────────────────────────────
+    # -- OS / arch detection ---------------------------------------------------
     if ([System.Environment]::OSVersion.Platform -ne [System.PlatformID]::Win32NT) {
         throw "This installer is for Windows only. On macOS/Linux, run: curl -sSfL https://raw.githubusercontent.com/$Repo/main/install.sh | sh"
     }
@@ -44,49 +44,46 @@ function Install-Loggy {
         }
     }
 
-    # ── Resolve latest version ─────────────────────────────────────────────────
+    # -- Download to temp dir --------------------------------------------------
+    # Resolve the latest release via github.com/releases/latest/download (instead
+    # of api.github.com) so shared/NAT IPs do not hit the unauthenticated REST API
+    # rate limit.
     $headers = @{ 'User-Agent' = 'loggy-installer' }
-    $release = Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/releases/latest" -Headers $headers
-    $latest = ($release.tag_name -replace '^v', '').Trim()
-
-    if ([string]::IsNullOrWhiteSpace($latest)) {
-        throw 'Could not determine the latest release version.'
-    }
-
-    Write-Host "Installing loggy v$latest (windows/$arch)..."
-
-    # ── Build URLs ─────────────────────────────────────────────────────────────
-    $base = "loggy_${latest}_windows_${arch}"
-    $archiveName = "$base.zip"
-    $archiveUrl = "https://github.com/$Repo/releases/download/v$latest/$archiveName"
-    $checksumUrl = "https://github.com/$Repo/releases/download/v$latest/checksums.txt"
-
-    # ── Download to temp dir ───────────────────────────────────────────────────
     $tmpDir = Join-Path ([System.IO.Path]::GetTempPath()) ("loggy-install-" + [System.Guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Path $tmpDir -Force | Out-Null
 
     try {
-        $archivePath = Join-Path $tmpDir $archiveName
+        $checksumUrl = "https://github.com/$Repo/releases/latest/download/checksums.txt"
         $checksumPath = Join-Path $tmpDir 'checksums.txt'
-        $extractDir = Join-Path $tmpDir 'extract'
-
-        Invoke-WebRequest -UseBasicParsing -Uri $archiveUrl -OutFile $archivePath -Headers $headers
         Invoke-WebRequest -UseBasicParsing -Uri $checksumUrl -OutFile $checksumPath -Headers $headers
 
-        # ── Verify checksum ────────────────────────────────────────────────────
+        # -- Resolve version and expected checksum -----------------------------
+        $latest = $null
+        $archiveName = $null
         $expectedHash = $null
+        $pattern = '^\s*([0-9a-fA-F]{64})\s+\*?(loggy_(.+?)_windows_' + [regex]::Escape($arch) + '\.zip)\s*$'
+
         foreach ($line in (Get-Content -Path $checksumPath -Encoding UTF8)) {
-            if ($line -match '^\s*([0-9a-fA-F]{64})\s+\*?(.+?)\s*$') {
-                if ($Matches[2] -eq $archiveName) {
-                    $expectedHash = $Matches[1].ToLowerInvariant()
-                    break
-                }
+            if ($line -match $pattern) {
+                $expectedHash = $Matches[1].ToLowerInvariant()
+                $archiveName = $Matches[2]
+                $latest = $Matches[3].Trim()
+                break
             }
         }
 
-        if (-not $expectedHash) {
-            throw "Could not find checksum for $archiveName in checksums.txt"
+        if ([string]::IsNullOrWhiteSpace($latest) -or -not $expectedHash -or -not $archiveName) {
+            throw "Could not find a windows/$arch release archive in checksums.txt"
         }
+
+        Write-Host "Installing loggy v$latest (windows/$arch)..."
+
+        # -- Download and verify archive ---------------------------------------
+        $archiveUrl = "https://github.com/$Repo/releases/download/v$latest/$archiveName"
+        $archivePath = Join-Path $tmpDir $archiveName
+        $extractDir = Join-Path $tmpDir 'extract'
+
+        Invoke-WebRequest -UseBasicParsing -Uri $archiveUrl -OutFile $archivePath -Headers $headers
 
         $actualHash = (Get-FileHash -Path $archivePath -Algorithm SHA256).Hash.ToLowerInvariant()
         if ($actualHash -ne $expectedHash) {
@@ -94,14 +91,14 @@ function Install-Loggy {
         }
         Write-Host 'Verified SHA-256 checksum.'
 
-        # ── Extract binary ─────────────────────────────────────────────────────
+        # -- Extract binary ----------------------------------------------------
         Expand-Archive -Path $archivePath -DestinationPath $extractDir -Force
         $extractedExe = Join-Path $extractDir 'loggy.exe'
         if (-not (Test-Path -Path $extractedExe -PathType Leaf)) {
             throw "loggy.exe was not found in $archiveName"
         }
 
-        # ── Choose install directory ───────────────────────────────────────────
+        # -- Choose install directory ------------------------------------------
         if (-not [string]::IsNullOrWhiteSpace($env:INSTALL_DIR)) {
             $installDir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($env:INSTALL_DIR.Trim())
         } else {
@@ -113,7 +110,7 @@ function Install-Loggy {
         $destExe = Join-Path $installDir 'loggy.exe'
         Copy-Item -Path $extractedExe -Destination $destExe -Force
 
-        # ── Add to PATH (User & current session) ───────────────────────────────
+        # -- Add to PATH (User & current session) ------------------------------
         function Merge-PathEntry {
             param([string]$CurrentPath, [string]$Dir)
 
