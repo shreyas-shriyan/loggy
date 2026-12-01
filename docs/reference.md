@@ -47,6 +47,16 @@ make build   # → bin/loggy
 make cross   # → dist/loggy-<os>-<arch>[.exe]
 ```
 
+### Uninstalling
+
+```bash
+loggy uninstall          # interactive prompts for binary and configuration
+loggy uninstall --yes    # remove the binary without prompting (keeps config)
+loggy uninstall --purge  # also remove saved configuration
+```
+
+On Windows, `loggy uninstall` schedules removal of the running `.exe` right after it exits.
+
 ---
 
 ## Dashboard

@@ -111,6 +111,7 @@ selected server and q to quit; the bottom bar lists all keys.`,
 				return runUpdate(cmd)
 			},
 		},
+		newUninstallCmd(app),
 	)
 	return root
 }

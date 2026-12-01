@@ -37,10 +37,11 @@ irm https://raw.githubusercontent.com/shreyas-shriyan/loggy/main/install.ps1 | i
 go install github.com/shreyas-shriyan/loggy/cmd/loggy@latest
 ```
 
-### Updating
+### Updating & uninstalling
 
 ```bash
-loggy update   # pull the latest release from GitHub
+loggy update      # pull the latest release from GitHub
+loggy uninstall   # remove the loggy binary (and optionally config)
 ```
 
 For custom install directories (`INSTALL_DIR`), manual release downloads, and building from source, see [Installation](docs/reference.md#installation).
